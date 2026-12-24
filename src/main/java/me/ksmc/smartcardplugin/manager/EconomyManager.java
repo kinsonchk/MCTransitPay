@@ -3,6 +3,7 @@ package me.ksmc.smartcardplugin.manager;
 import me.ksmc.smartcardplugin.database.FareMediaDatabase;
 import me.ksmc.smartcardplugin.dependency.VaultAPI;
 import me.ksmc.smartcardplugin.util.ItemUtils;
+import me.ksmc.smartcardplugin.util.MoneyOperations;
 import me.ksmc.smartcardplugin.util.StringUtils;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.economy.EconomyResponse;
@@ -98,7 +99,8 @@ public class EconomyManager {
         }
 
         // MUST MAINTAIN ATOMICITY DURING MONEY TRANSACTION!!!
-        double agencyNewRevenue = agencyCurrentRevenue - moneyAmountToDeposit;
+        //double agencyNewRevenue = agencyCurrentRevenue - moneyAmountToDeposit;
+        double agencyNewRevenue = MoneyOperations.subtractMoney(agencyCurrentRevenue, moneyAmountToDeposit);
 
         if (!FareMediaDatabase.getFareMediaDatabase().setAgencyRevenue(agencyID, agencyNewRevenue)) {
             return ChatColor.RED + "Error: Database error.";

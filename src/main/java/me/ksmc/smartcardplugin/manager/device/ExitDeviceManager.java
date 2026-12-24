@@ -4,10 +4,7 @@ import me.ksmc.smartcardplugin.database.FareMediaDatabase;
 import me.ksmc.smartcardplugin.manager.EconomyManager;
 import me.ksmc.smartcardplugin.manager.ItemManager;
 import me.ksmc.smartcardplugin.manager.device.type.GateManager;
-import me.ksmc.smartcardplugin.util.DeviceUtils;
-import me.ksmc.smartcardplugin.util.FareRetriever;
-import me.ksmc.smartcardplugin.util.ItemUtils;
-import me.ksmc.smartcardplugin.util.StringUtils;
+import me.ksmc.smartcardplugin.util.*;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.block.Sign;
@@ -60,7 +57,9 @@ public class ExitDeviceManager {
                     return ChatColor.RED + "Error: The penalty fee amount input is invalid.";
                 }
 
-                double cardNewBalance = cardCurrentBalance - cardPenaltyFee;
+                //double cardNewBalance = cardCurrentBalance - cardPenaltyFee;
+                double cardNewBalance = MoneyOperations.subtractMoney(cardCurrentBalance, cardPenaltyFee);
+
                 if (!FareMediaDatabase.getFareMediaDatabase().setCardBalance(cardID, cardNewBalance)) {
                     DeviceUtils.playErrorSound(activeUser);
                     return ChatColor.RED + "Error: Database error.";
@@ -80,7 +79,9 @@ public class ExitDeviceManager {
                 double tripFare = FareRetriever.getFare(specifiedAgencyId, originStation, specifiedStationCode);
                 // if info is missing in the fare chart file, tripFare will be 0
 
-                double cardNewBalance = cardCurrentBalance - tripFare - penaltyFareFromEntryRecord;
+                //double cardNewBalance = cardCurrentBalance - tripFare - penaltyFareFromEntryRecord;
+                double cardNewBalance = MoneyOperations.subtractMoney(cardCurrentBalance, MoneyOperations.addMoney(tripFare, penaltyFareFromEntryRecord));
+
 
                 if (!FareMediaDatabase.getFareMediaDatabase().setCardBalance(cardID, cardNewBalance)) {
                     DeviceUtils.playErrorSound(activeUser);

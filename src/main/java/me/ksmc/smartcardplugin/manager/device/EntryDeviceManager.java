@@ -6,6 +6,7 @@ import me.ksmc.smartcardplugin.manager.ItemManager;
 import me.ksmc.smartcardplugin.manager.device.type.GateManager;
 import me.ksmc.smartcardplugin.util.DeviceUtils;
 import me.ksmc.smartcardplugin.util.ItemUtils;
+import me.ksmc.smartcardplugin.util.MoneyOperations;
 import me.ksmc.smartcardplugin.util.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -66,7 +67,8 @@ public class EntryDeviceManager {
                     return ChatColor.RED + "Error: The penalty fee amount input is invalid.";
                 }
 
-                double cardNewBalance = cardCurrentBalance - cardPenaltyFee - accumulatedPenaltyFare;
+                //double cardNewBalance = cardCurrentBalance - cardPenaltyFee - accumulatedPenaltyFare;
+                double cardNewBalance = MoneyOperations.subtractMoney(cardCurrentBalance, MoneyOperations.addMoney(cardPenaltyFee, accumulatedPenaltyFare));
                 if (cardNewBalance <= 0) {
                     DeviceUtils.playErrorSound(activeUser);
                     return ChatColor.RED + "Error: There has been an outstanding penalty fee accumulated but not yet deducted from this card, and if it is used again, its balance will become negative. You are advised to pay all the accumulated penalty fee by activating an exit device, or have an admin reset the card's entry record.";
