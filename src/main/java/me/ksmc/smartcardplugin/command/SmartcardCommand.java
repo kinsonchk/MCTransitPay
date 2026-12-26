@@ -4,6 +4,7 @@ import me.ksmc.smartcardplugin.database.FareMediaDatabase;
 import me.ksmc.smartcardplugin.manager.EconomyManager;
 import me.ksmc.smartcardplugin.manager.ItemManager;
 import me.ksmc.smartcardplugin.util.ItemUtils;
+import me.ksmc.smartcardplugin.manager.menu.MenuManager;
 import me.ksmc.smartcardplugin.util.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -254,9 +255,6 @@ public class SmartcardCommand implements CommandExecutor {
                 break;
             }
 
-
-
-            // TODO
             case "machine": {
                 if (args.length < 2) {
                     sender.sendMessage(INCORRECT_USAGE_MESSAGE);
@@ -269,16 +267,18 @@ public class SmartcardCommand implements CommandExecutor {
                 }
 
                 if (sender instanceof Player player) {
-                    sender.sendMessage("Success!");
                     // run the subcommand
+                    try {
+                        sender.sendMessage(MenuManager.openMenu(player, agencyID, currentStation));
+                    } catch (SQLException e) {
+                        throw new RuntimeException(e);
+                    }
 
                 } else {
                     sender.sendMessage(ONLY_IN_GAME_USAGE_MESSAGE);
                 }
                 break;
             }
-
-
 
             case "enquiry": {
                 if (sender instanceof Player player) {

@@ -6,6 +6,7 @@ import me.ksmc.smartcardplugin.manager.device.EntryDeviceManager;
 import me.ksmc.smartcardplugin.manager.device.ExitDeviceManager;
 import me.ksmc.smartcardplugin.manager.device.PayDeviceManager;
 import me.ksmc.smartcardplugin.manager.device.StaffDeviceManager;
+import me.ksmc.smartcardplugin.manager.menu.MenuManager;
 import me.ksmc.smartcardplugin.util.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.block.Sign;
@@ -50,9 +51,8 @@ public class SignInteractListener implements Listener {
                 }
 
                 // open ticket machine menu
-                //openMenu(agencyID, currentStation);
+                player.sendMessage(MenuManager.openMenu(player, agencyID, currentStation));
 
-                player.sendMessage(ChatColor.GREEN + "TICKET SUCCESS!");
 
             } else {
                 if (ItemManager.isValidFareMedium(item)) {

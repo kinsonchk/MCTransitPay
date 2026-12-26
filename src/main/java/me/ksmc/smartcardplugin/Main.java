@@ -3,14 +3,23 @@ package me.ksmc.smartcardplugin;
 import me.ksmc.smartcardplugin.command.SmartcardCommand;
 import me.ksmc.smartcardplugin.database.FareMediaDatabase;
 import me.ksmc.smartcardplugin.dependency.VaultAPI;
+import me.ksmc.smartcardplugin.listener.MenuListener;
 import me.ksmc.smartcardplugin.listener.SignInteractListener;
+import me.ksmc.smartcardplugin.manager.menu.Menu;
+import me.ksmc.smartcardplugin.manager.menu.PlayerMenuUtility;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.sql.SQLException;
+import java.util.HashMap;
 
 public final class Main extends JavaPlugin {
     // Allows passing the plugin instance to other classes
     private static Main plugin;
+
+    // For the ticket machine menu system
+    private static final HashMap<Player, PlayerMenuUtility> playerMenuUtilityMap = new HashMap<>();
+
 
     @Override
     public void onEnable() {
@@ -40,6 +49,7 @@ public final class Main extends JavaPlugin {
 
 
         getServer().getPluginManager().registerEvents(new SignInteractListener(), this);
+        getServer().getPluginManager().registerEvents(new MenuListener(), this);
 
         getCommand("smartcard").setExecutor(new SmartcardCommand());
 
@@ -57,6 +67,20 @@ public final class Main extends JavaPlugin {
         FareMediaDatabase.disableDatabase();
 
         getServer().getConsoleSender().sendMessage("[Smartcard] Plugin has been disabled!");
+    }
+
+
+    public static PlayerMenuUtility getPlayerMenuUtility(Player p) {
+        PlayerMenuUtility playerMenuUtility;
+
+        if (playerMenuUtilityMap.containsKey(p)) {
+            return playerMenuUtilityMap.get(p);
+        } else {
+            playerMenuUtility = new PlayerMenuUtility(p);
+            playerMenuUtilityMap.put(p, playerMenuUtility);
+
+            return playerMenuUtility;
+        }
     }
 
 }
