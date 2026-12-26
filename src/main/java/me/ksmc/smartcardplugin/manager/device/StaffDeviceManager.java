@@ -13,6 +13,19 @@ public class StaffDeviceManager {
 
     public static String activateDevice(String deviceType, Sign deviceSign, Player activeUser, ItemStack fareMedium, String specifiedAgencyId) {
 
+        GateManager gateManager = new GateManager();
+        boolean isGate = deviceType.equalsIgnoreCase("gate");
+
+        // TODO
+        if (deviceType.equalsIgnoreCase("terminal")) {
+
+        }
+
+        if (isGate && gateManager.gateCurrentlyInUse(deviceSign)) {
+            DeviceUtils.playErrorSound(activeUser);
+            return ChatColor.RED + "Error: This gate is currently in use.";
+        }
+
         if (fareMedium.getType() != Material.TRIAL_KEY) {
             DeviceUtils.playErrorSound(activeUser);
             return ChatColor.RED + "Error: Staff devices must be activated with a staff pass.";
@@ -24,22 +37,8 @@ public class StaffDeviceManager {
             return ChatColor.RED + "Error: The agencyID on the staff pass does not match with the one specified on the device.";
         }
 
-
-        if (deviceType.equalsIgnoreCase("gate")) {
-            GateManager gateManager = new GateManager();
-
-            if (gateManager.gateCurrentlyInUse(deviceSign)) {
-                DeviceUtils.playErrorSound(activeUser);
-                return ChatColor.RED + "Error: This gate is currently in use.";
-            }
-
+        if (isGate) {
             gateManager.activateGate(deviceSign);
-        }
-
-
-        // TODO
-        if (deviceType.equalsIgnoreCase("terminal")) {
-
         }
 
         DeviceUtils.playSuccessSound(activeUser);

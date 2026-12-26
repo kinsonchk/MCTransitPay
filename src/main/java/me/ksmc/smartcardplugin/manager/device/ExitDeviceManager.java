@@ -18,6 +18,19 @@ public class ExitDeviceManager {
 
     public static String activateDevice(String deviceType, Sign deviceSign, Player activeUser, ItemStack fareMedium, String specifiedAgencyId, String specifiedStationCode) throws SQLException, IOException {
 
+        GateManager gateManager = new GateManager();
+        boolean isGate = deviceType.equalsIgnoreCase("gate");
+
+        // TODO
+        if (deviceType.equalsIgnoreCase("terminal")) {
+
+        }
+
+        if (isGate && gateManager.gateCurrentlyInUse(deviceSign)) {
+            DeviceUtils.playErrorSound(activeUser);
+            return ChatColor.RED + "Error: This gate is currently in use.";
+        }
+
         if (fareMedium.getType() == Material.NAME_TAG) {  // smartcard
             String cardID = StringUtils.getCardIdFromLore(fareMedium);
             String agencyIdOnCard = FareMediaDatabase.getFareMediaDatabase().getAgencyIdOnCard(cardID);
@@ -180,22 +193,8 @@ public class ExitDeviceManager {
             }
         }
 
-
-        if (deviceType.equalsIgnoreCase("gate")) {
-            GateManager gateManager = new GateManager();
-
-            if (gateManager.gateCurrentlyInUse(deviceSign)) {
-                DeviceUtils.playErrorSound(activeUser);
-                return ChatColor.RED + "Error: This gate is currently in use.";
-            }
-
+        if (isGate) {
             gateManager.activateGate(deviceSign);
-        }
-
-
-        // TODO
-        if (deviceType.equalsIgnoreCase("terminal")) {
-
         }
 
         DeviceUtils.playSuccessSound(activeUser);
