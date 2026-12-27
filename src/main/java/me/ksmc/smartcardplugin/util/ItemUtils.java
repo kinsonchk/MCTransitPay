@@ -40,6 +40,10 @@ public class ItemUtils {
         return Main.getPlugin().getConfig().getString(agencyID + ".smart-card-config.card-brand-name");
     }
 
+    public static String getSmartcardPurchaseCost(String agencyID) {
+        return Main.getPlugin().getConfig().getString(agencyID + ".smart-card-config.purchase-cost");
+    }
+
     public static String getCardMaxBalance(String agencyID) {
         return Main.getPlugin().getConfig().getString(agencyID + ".smart-card-config.max-balance");
     }
@@ -284,6 +288,10 @@ public class ItemUtils {
 
     public static boolean exitOnlyTicketsEnabled(String agencyID) {
         return Main.getPlugin().getConfig().getBoolean(agencyID + ".exit-only-ticket-config.enabled", false);
+    }
+
+    public static String getExitOnlyTicketPurchaseCost(String agencyID) {
+        return Main.getPlugin().getConfig().getString(agencyID + ".exit-only-ticket-config.purchase-cost");
     }
 
     public static String getExitOnlyTicketExpiryDefaultValue(String agencyID) {

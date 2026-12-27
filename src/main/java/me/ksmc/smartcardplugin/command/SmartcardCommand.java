@@ -271,7 +271,8 @@ public class SmartcardCommand implements CommandExecutor {
                     try {
                         sender.sendMessage(MenuManager.openMenu(player, agencyID, currentStation));
                     } catch (SQLException e) {
-                        throw new RuntimeException(e);
+                        e.printStackTrace();
+                        sender.sendMessage(DATABASE_ERROR_MESSAGE);
                     }
 
                 } else {

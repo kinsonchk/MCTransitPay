@@ -3,6 +3,7 @@ package me.ksmc.smartcardplugin.manager.menu;
 import me.ksmc.smartcardplugin.Main;
 import me.ksmc.smartcardplugin.database.FareMediaDatabase;
 import me.ksmc.smartcardplugin.manager.menu.ticketmachine.MainMenu;
+import me.ksmc.smartcardplugin.util.ItemUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
@@ -15,9 +16,9 @@ public class MenuManager {
             return ChatColor.RED + "Error: Agency not found.";
         }
 
-        new MainMenu(Main.getPlayerMenuUtility(player)).open();
+        new MainMenu(Main.getPlayerMenuUtility(player), agencyID, currentStation).open();
 
-        return ChatColor.GREEN + "Successfully opened the ticket machine menu for " + agencyID + ".";
+        return ChatColor.GREEN + "Opened the ticket machine menu for " + ItemUtils.getCompanyName(agencyID) + ".";
     }
 
 }
