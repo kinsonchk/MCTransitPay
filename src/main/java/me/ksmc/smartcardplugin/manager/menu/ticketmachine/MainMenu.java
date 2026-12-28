@@ -1,14 +1,18 @@
 package me.ksmc.smartcardplugin.manager.menu.ticketmachine;
 
+import me.ksmc.smartcardplugin.manager.EconomyManager;
+import me.ksmc.smartcardplugin.manager.ItemManager;
 import me.ksmc.smartcardplugin.manager.menu.Menu;
 import me.ksmc.smartcardplugin.manager.menu.PlayerMenuUtility;
 import me.ksmc.smartcardplugin.util.ItemUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,11 +35,63 @@ public class MainMenu extends Menu {
 
     @Override
     public int getSlots() {
-        return 27;
+        return 9;
     }
 
     @Override
-    public void handleMenu(InventoryClickEvent e) {
+    public void handleMenu(InventoryClickEvent e) throws SQLException {
+        switch (e.getCurrentItem().getType()) {
+            case PAPER:
+                break;
+
+            case BOOK:
+                break;
+
+            // Buy smartcard
+            case NAME_TAG:
+                if (!(e.getWhoClicked() instanceof Player player)) {
+                    return;
+                }
+                double cardCost = Double.parseDouble(ItemUtils.getSmartcardPurchaseCost(agencyID));
+                if (EconomyManager.deductPlayerBalance(player, cardCost)) {
+                    player.sendMessage(ChatColor.GOLD + "$" + cardCost + ChatColor.GREEN + " has been deducted from your player balance.");
+                    player.sendMessage(ItemManager.issueSmartcard(player, agencyID, ItemUtils.getCardExpiryFromLastUseDefaultValue(agencyID)));
+                } else {
+                    player.sendMessage(ChatColor.RED + "Error: You do not have enough money to buy the card.");
+                }
+
+                player.closeInventory();
+                break;
+
+            case EMERALD:
+                break;
+
+            case COMPASS:
+                if (!(e.getWhoClicked() instanceof Player player)) {
+                    return;
+                }
+                ItemStack item = player.getInventory().getItemInMainHand();
+
+                player.closeInventory();
+                break;
+
+            // Buy exit-only ticket
+            case BARRIER:
+                if (!(e.getWhoClicked() instanceof Player player)) {
+                    return;
+                }
+                double exitOnlyTicketCost = Double.parseDouble(ItemUtils.getExitOnlyTicketPurchaseCost(agencyID));
+                if (EconomyManager.deductPlayerBalance(player, exitOnlyTicketCost)) {
+                    player.sendMessage(ChatColor.GOLD + "$" + exitOnlyTicketCost + ChatColor.GREEN + " has been deducted from your player balance.");
+                    player.sendMessage(ItemManager.issueExitOnlyTicket(player, agencyID));
+                } else {
+                    player.sendMessage(ChatColor.RED + "Error: You do not have enough money to get the exit-only ticket.");
+                }
+
+                player.closeInventory();
+                break;
+
+        }
 
     }
 
@@ -50,7 +106,7 @@ public class MainMenu extends Menu {
             buyTicketLore.add(ChatColor.GREEN + "Click here to buy a single-journey ticket.");
             buyTicketMeta.setLore(buyTicketLore);
             buyTicket.setItemMeta(buyTicketMeta);
-            inventory.setItem(10, buyTicket);
+            inventory.setItem(1, buyTicket);
         }
 
         if (ItemUtils.passesEnabled(agencyID)) {
@@ -61,7 +117,7 @@ public class MainMenu extends Menu {
             buyPassLore.add(ChatColor.GREEN + "Click here to buy a transit pass.");
             buyPassMeta.setLore(buyPassLore);
             buyPass.setItemMeta(buyPassMeta);
-            inventory.setItem(11, buyPass);
+            inventory.setItem(2, buyPass);
         }
 
         if (ItemUtils.smartcardEnabled(agencyID)) {
@@ -73,7 +129,7 @@ public class MainMenu extends Menu {
             buyCardLore.add(ChatColor.GREEN + "Non-refundable cost: " + ChatColor.GOLD + "$" + ItemUtils.getSmartcardPurchaseCost(agencyID));
             buyCardMeta.setLore(buyCardLore);
             buyCard.setItemMeta(buyCardMeta);
-            inventory.setItem(12, buyCard);
+            inventory.setItem(3, buyCard);
 
             ItemStack cardAddValue = new ItemStack(Material.EMERALD);
             ItemMeta cardAddValueMeta = cardAddValue.getItemMeta();
@@ -82,7 +138,7 @@ public class MainMenu extends Menu {
             cardAddValueLore.add(ChatColor.GREEN + "Click here to top up your card.");
             cardAddValueMeta.setLore(cardAddValueLore);
             cardAddValue.setItemMeta(cardAddValueMeta);
-            inventory.setItem(14, cardAddValue);
+            inventory.setItem(5, cardAddValue);
         }
 
         ItemStack fareEnquiry = new ItemStack(Material.COMPASS);
@@ -92,7 +148,7 @@ public class MainMenu extends Menu {
         fareEnquiryLore.add(ChatColor.GREEN + "Check card/ticket/pass information.");
         fareEnquiryMeta.setLore(fareEnquiryLore);
         fareEnquiry.setItemMeta(fareEnquiryMeta);
-        inventory.setItem(15, fareEnquiry);
+        inventory.setItem(6, fareEnquiry);
 
         if (ItemUtils.exitOnlyTicketsEnabled(agencyID)) {
             ItemStack getExitOnlyTicket = new ItemStack(Material.BARRIER);
@@ -103,7 +159,7 @@ public class MainMenu extends Menu {
             getExitOnlyTicketLore.add(ChatColor.GREEN + "Cost: " + ChatColor.GOLD + "$" + ItemUtils.getExitOnlyTicketPurchaseCost(agencyID));
             getExitOnlyTicketMeta.setLore(getExitOnlyTicketLore);
             getExitOnlyTicket.setItemMeta(getExitOnlyTicketMeta);
-            inventory.setItem(16, getExitOnlyTicket);
+            inventory.setItem(7, getExitOnlyTicket);
         }
 
     }

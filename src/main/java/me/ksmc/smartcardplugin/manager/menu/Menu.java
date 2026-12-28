@@ -6,6 +6,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
+import java.sql.SQLException;
+
 public abstract class Menu implements InventoryHolder {
     protected Inventory inventory;
 
@@ -19,7 +21,7 @@ public abstract class Menu implements InventoryHolder {
 
     public abstract int getSlots();
 
-    public abstract void handleMenu(InventoryClickEvent e);
+    public abstract void handleMenu(InventoryClickEvent e) throws SQLException;
 
     public abstract void setMenuItems();
 

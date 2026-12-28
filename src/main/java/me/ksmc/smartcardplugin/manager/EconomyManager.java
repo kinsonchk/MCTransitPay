@@ -21,11 +21,18 @@ public class EconomyManager {
         return instance;
     }
 
-    public String lookupPlayerBalance(Player player) {
+    public static String lookupPlayerBalance(Player player) {
         return economy.format(economy.getBalance(player));
     }
 
-    public boolean deductPlayerBalance(Player player, double amount) {
+    // Only works if, after the deduction, the player still has a balance >= 0
+    public static boolean deductPlayerBalance(Player player, double amount) {
+        double currentBalance = economy.getBalance(player);
+        double newBalance = MoneyOperations.subtractMoney(currentBalance, amount);
+        if (newBalance < 0) {
+            return false;
+        }
+
         EconomyResponse response = economy.withdrawPlayer(player, amount);
         if (response.transactionSuccess()) {
             return true;
