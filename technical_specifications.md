@@ -12,7 +12,7 @@ SmartCardPlugin/
 			- TabCompleter.java (handle command tab completion suggestions - UNIMPLEMENTED)
 		- listener/
 			- SignInteractListener.java (fare devices and self-service machines activation dispatcher)
-			- MenuListener.java (self-service machine menu navigation, UNIMPLEMENTED)
+			- MenuListener.java (self-service machine menu navigation)
 			- WideGateIronTrapdoorListener.java (UNIMPLEMENTED)
 		- manager/
 			- device/
@@ -23,11 +23,15 @@ SmartCardPlugin/
 				- ExitDeviceManager.java
 				- PayDeviceManager.java
 				- StaffDeviceManager.java
-			- ticketmachine/ (UNIMPLEMENTED)
-				- MainMenu.java
-				- BuyTicketSubmenu.java
-				- BuyPassSubmenu.java
-				- SmartcardAddValueSubmenu.java
+			- menu/
+				- ticketmachine/
+					- MainMenu.java
+					- BuyTicketSubmenu.java
+					- BuyPassSubmenu.java
+					- SmartcardAddValueSubmenu.java
+				- Menu.java (abstract class–"template" for all menus and submenus)
+				- MenuManager.java
+				- PlayerMenuUtility.java (this is to keep track of which menu each player is currently navigating)
 			- ItemManager.java (issue and confiscate player inventory items, retrieve and update fare media attributes)
 			- EconomyManager.java (get and modify player balance and agency revenue)
 		- util/
@@ -35,6 +39,7 @@ SmartCardPlugin/
 			- StringUtils.java
 			- FareRetriever.java
 			- DeviceUtils.java
+			- MoneyOperations.java (replaces default arithmetic operations involving money amounts with a customized solution to fix money rounding error)
 		- database/
 			- FareMediaDatabase.java
 		- dependency/
@@ -153,13 +158,13 @@ CREATE TABLE IF NOT EXISTS CompanyRevenue (
 # GUI Specifications
 ## Ticket/Self-Service Machine
 
-### Main Menu (3x9 slots - use only the 2nd row):
+### Main Menu (1x9 slots):
 
-Menu title: “companyName Self-Service Machine”
+Menu title: “Main Menu - companyName”
 
 | Slot number (left to right)                          | 1   | 2          | 3          | 4                                    | 5   | 6                   | 7                               | 8                                                 | 9   |
 | ---------------------------------------------------- | --- | ---------- | ---------- | ------------------------------------ | --- | ------------------- | ------------------------------- | ------------------------------------------------- | --- |
-| Item to represent                                    |     | Paper      | Book       | Nametag                              |     | Gold ingot          | Compass                         | Barrier block                                     |     |
+| Item to represent                                    |     | Paper      | Book       | Nametag                              |     | Emerald             | Compass                         | Barrier block                                     |     |
 | Description - title (when hover over the item)       |     | Buy Ticket | Buy a Pass | Buy “cardBrandName”                  |     | Smartcard Add-Value | Fare Enquiry                    | Stuck in Paid Area                                |     |
 | Description - other lines (when hover over the item) |     |            |            | Non-refundable cost: $“purchaseCost” |     |                     | Check card/ticket/pass details. | Get an exit-only ticket.<br>Cost: $“purchaseCost” |     |
 | Has a submenu?                                       |     | Yes        | Yes        | No                                   |     | Yes                 | No                              | No                                                |     |

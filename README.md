@@ -4,25 +4,25 @@ A Minecraft Java Spigot plugin that adds Automated Fare Collection (AFC) systems
 The development of this plugin was inspired by i998979's "Essencard" plugin. We added many more features that are not found in that plugin.
 
 
-# Current Development Status of the Plugin (as of 20 November 2026)
+# Current Development Status of the Plugin (as of 29 December 2026)
 ## Features Already Implemented
 - All of section 1: Fare Media
+- Part of section 2: Fare Distribution. Implemented selling smartcards (2.1.3) and exit-only tickets (2.1.6), and fare enquiry (2.1.5) functions of the self-service machine.
 - All of section 3.1: Fare Validation Device Functions
 - All of section 4.1: Fare Calculation (fare retrieving from fare chart .csv files)
-- Majority of the plugin commands
+- All of the plugin commands
 - Plugin permissions
 - Plugin configuration
 - Integration with required dependencies for the plugin
 ## Features Not Yet Implemented
-- All of section 2: Fare Distribution. Self-service/ticket machines with GUI (Minecraft inventory layout) that allow ordinary players to purchase smart cards, tickets and passes, as well as check information about their fare medium.
-- "/smartcard machine" command
+- Part of section 2: Fare Distribution. Self-service/ticket machines with GUI (Minecraft inventory layout) that allow ordinary players to purchase smart cards, tickets and passes, as well as check information about their fare medium.
 - Part of section 3.2.1: Wide fare gates. The feature about an iron trapdoor that will be activated alongside an adjacent iron trapdoor activated by the redstone mechanism of fare gates is not yet implemented.
 - All of section 3.2.3: Payment terminals that activate redstone devices and are adaptive to the type of the device (for now, they will be dispensers and iron doors).
 - More than one money currency for different transit agencies
 - Fare multiplier value for fares retrieved from fare charts
 ## Things to be Improved
-- Fix the money amount rounding issue. For now, *double* is the format used to store the money amounts. When the money amount involves a decimal point, it is known that it is not stored as an exact value (floating point numbers).
-	- Solution: Before performing an arithmetic operation involving a *double* involving a decimal point, convert the money amount to an *integer* (by "moving" decimal places such that there is no decimal value, and remembering how many places have been moved). Then after performing the operation, revert the updated *integer* back to a *double* by moving decimal places again (and then convert the *double* to a *string* for display).
+- [ALREADY FIXED] Fix the money amount rounding issue. For now, *double* is the format used to store the money amounts. When the money amount involves a decimal point, it is known that it is not stored as an exact value (floating point numbers).
+	- Solution [SCRAPPED–used another solution involving the BigDecimal format]: Before performing an arithmetic operation involving a *double* involving a decimal point, convert the money amount to an *integer* (by "moving" decimal places such that there is no decimal value, and remembering how many places have been moved). Then after performing the operation, revert the updated *integer* back to a *double* by moving decimal places again (and then convert the *double* to a *string* for display).
 - Synchronize the company agency entries in the database file with those defined in the config.yml file. For now, it only works one way:
 	- Agencies defined in config.yml are automatically added to the database file.
 	- Once an agency is added to the database, if you remove that agency in config.yml, the entry in the database will still exist and not be removed. 
@@ -116,6 +116,8 @@ A player needs to be holding a smart card to use this option. Then, a submenu wi
 #### 2.1.5 Function 5: Fare Enquiry
 This option allows a player to check details about their smart card, pass or ticket. A player needs to be holding a smart card/pass/ticket to use this option. The self-service machine menu will then disappear and the details will be displayed in chat. If it’s a smart card, its transaction records will also be displayed.
 
+Note: By default the plugin will check for enquiry the fare medium that the player is currently holding in their cursor. If a player has no item holding in their cursor, then the item in the selected slot on their inventory hotbar will be checked for enquiry instead.
+
 A player can use "/smartcard enquiry" to manually check the details of any fare medium that they are currently holding.
 
 An admin can use "/smartcard enquirystaff card/pass cardID/passID" to manually check the details of any smart card or pass.
@@ -132,7 +134,6 @@ Fare validation devices are represented as customized signs. The signs must use 
 | 2 (arguments)                                                                         | agencyID (line2Arguments)   | MTR ADM      | LRT 3            | MTR 45.6 TSW   | MTR          |
 | 3 (customizable)                                                                      |                             |              |                  |                |              |
 | 4 (customizable)                                                                      |                             |              |                  |                |              |
-
 Each device can be serving one of these functions; each function requires certain arguments to be present on the sign to work:
 
 | deviceFunction | line2Arguments (optional argument) | Example  | Description                                                                                                                                          |
@@ -141,7 +142,6 @@ Each device can be serving one of these functions; each function requires certai
 | Exit           | stationCode/Zone                   | 3        | Exit point of a transportation network                                                                                                               |
 | Pay            | moneyAmount (stationCode/Zone)     | 45.6 TSW | Deduct money directly from the card when used (not applicable to tickets or passes); stationCode/Zone is for the use of tickets or passes (optional) |
 | Staff          |                                    | Staff    | Can only be used with staff passes; there are no arguments                                                                                           |
-
 If there are issues (not caused by a player attempting to fare evade) with a smart card, an admin can manually reset (clear) the current entry and exit record on the card with "/smartcard fixcard cardID".
 
 ### 3.1 Fare Validation Device Functions
