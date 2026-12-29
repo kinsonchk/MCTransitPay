@@ -15,6 +15,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class MainMenu extends Menu {
 
@@ -41,9 +42,11 @@ public class MainMenu extends Menu {
     @Override
     public void handleMenu(InventoryClickEvent e) throws SQLException {
         switch (e.getCurrentItem().getType()) {
+            // Buy single-journey ticket
             case PAPER:
                 break;
 
+            // Buy transit pass
             case BOOK:
                 break;
 
@@ -66,12 +69,22 @@ public class MainMenu extends Menu {
             case EMERALD:
                 break;
 
+            // Fare enquiry
             case COMPASS:
                 if (!(e.getWhoClicked() instanceof Player player)) {
                     return;
                 }
-                ItemStack item = player.getInventory().getItemInMainHand();
+                ItemStack itemHoldingInHand = e.getCursor();
+                ItemStack itemInSelectedHotbarSlot = player.getInventory().getItemInMainHand();
 
+                ItemStack targetItem;
+                if (itemHoldingInHand != null && itemHoldingInHand.getType() != Material.AIR) {
+                    targetItem = itemHoldingInHand;  // Player is holding an item on their cursor
+                } else {
+                    targetItem = itemInSelectedHotbarSlot;  // Fall back to the item in their selected hotbar slot
+                }
+
+                player.sendMessage(ItemUtils.fareEnquiry(targetItem));
                 player.closeInventory();
                 break;
 
@@ -146,6 +159,9 @@ public class MainMenu extends Menu {
         fareEnquiryMeta.setDisplayName(ChatColor.YELLOW + "Fare Enquiry");
         List<String> fareEnquiryLore = new ArrayList<>();
         fareEnquiryLore.add(ChatColor.GREEN + "Check card/ticket/pass information.");
+        fareEnquiryLore.add(ChatColor.BLUE + "Click here while holding the fare medium that");
+        fareEnquiryLore.add(ChatColor.BLUE + "you want to check for. Otherwise, the item in the");
+        fareEnquiryLore.add(ChatColor.BLUE + "selected slot on your inventory hotbar will be used.");
         fareEnquiryMeta.setLore(fareEnquiryLore);
         fareEnquiry.setItemMeta(fareEnquiryMeta);
         inventory.setItem(6, fareEnquiry);

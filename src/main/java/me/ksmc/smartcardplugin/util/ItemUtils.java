@@ -2,7 +2,9 @@ package me.ksmc.smartcardplugin.util;
 
 import me.ksmc.smartcardplugin.Main;
 import me.ksmc.smartcardplugin.database.FareMediaDatabase;
+import me.ksmc.smartcardplugin.manager.ItemManager;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 
@@ -305,6 +307,59 @@ public class ItemUtils {
             return true;
         }
         return false;
+    }
+
+
+    public static String fareEnquiry(ItemStack fareMedium) {
+        if (ItemManager.isValidFareMedium(fareMedium)) {
+            if (fareMedium.getType() == Material.NAME_TAG) {
+                String cardID = StringUtils.getCardIdFromLore(fareMedium);
+
+                return ItemUtils.smartcardEnquiry(cardID);
+
+            } else if (fareMedium.getType() == Material.PAPER) {
+                String agencyID = StringUtils.getAgencyIdFromLore(fareMedium);
+                String originStation = StringUtils.getTicketOriginStationFromLore(fareMedium);
+                String destinationStation =  StringUtils.getTicketDestinationStationFromLore(fareMedium);
+                String ticketExpiry = StringUtils.getTicketExpiryTimestampFromLore(fareMedium);
+                String ticketUsedState = StringUtils.getTicketUsedStateFromLore(fareMedium);
+
+                return (ChatColor.GREEN + "Single-Journey Ticket Info:" +
+                        ChatColor.YELLOW + "\nTicket Issuing Agency: " + ChatColor.GOLD + ItemUtils.getCompanyName(agencyID) + ChatColor.YELLOW + "  (Agency ID: " + ChatColor.GOLD + agencyID + ChatColor.YELLOW + ")" +
+                        ChatColor.YELLOW + "\nOrigin Station: " + ChatColor.GOLD + originStation +
+                        ChatColor.YELLOW + "\nDestination Station: " + ChatColor.GOLD + destinationStation +
+                        ChatColor.YELLOW + "\nTicket Expiry: " + ChatColor.GOLD + ticketExpiry +
+                        ChatColor.YELLOW + "\nTicket Already Used: " + ChatColor.GOLD + ticketUsedState
+                );
+
+            } else if (fareMedium.getType() == Material.BOOK) {
+                String passID = StringUtils.getPassIdFromLore(fareMedium);
+
+                return ItemUtils.passEnquiry(passID);
+
+            } else if (fareMedium.getType() == Material.IRON_NUGGET) {
+                String agencyID = StringUtils.getAgencyIdFromLore(fareMedium);
+                String ticketExpiry = StringUtils.getExitOnlyTicketExpiryTimestampFromLore(fareMedium);
+
+                return (ChatColor.GREEN + "Exit-Only Ticket Info:" +
+                        ChatColor.YELLOW + "\nTicket Issuing Agency: " + ChatColor.GOLD + ItemUtils.getCompanyName(agencyID) + ChatColor.YELLOW + "  (Agency ID: " + ChatColor.GOLD + agencyID + ChatColor.YELLOW + ")" +
+                        ChatColor.YELLOW + "\nTicket Expiry: " + ChatColor.GOLD + ticketExpiry
+                );
+
+            } else if (fareMedium.getType() == Material.TRIAL_KEY) {
+                String agencyID = StringUtils.getAgencyIdFromLore(fareMedium);
+
+                return (ChatColor.GREEN + "Staff Pass Info:" +
+                        ChatColor.YELLOW + "\nTicket Issuing Agency: " + ChatColor.GOLD + ItemUtils.getCompanyName(agencyID) + ChatColor.YELLOW + "  (Agency ID: " + ChatColor.GOLD + agencyID + ChatColor.YELLOW + ")" +
+                        ChatColor.RED + ChatColor.BOLD + "\nIMPORTANT: Do not hand out the staff pass to ordinary players!"
+                );
+
+            }
+
+        }
+
+        return (ChatColor.RED + "Error: The item that you are currently holding is not a valid item for enquiry.");
+
     }
 
 }

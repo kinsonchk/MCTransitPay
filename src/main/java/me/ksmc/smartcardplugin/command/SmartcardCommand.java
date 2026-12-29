@@ -285,55 +285,7 @@ public class SmartcardCommand implements CommandExecutor {
                 if (sender instanceof Player player) {
                     // run the subcommand
                     ItemStack fareMedium = player.getInventory().getItemInMainHand();
-
-                    if (ItemManager.isValidFareMedium(fareMedium)) {
-                        if (fareMedium.getType() == Material.NAME_TAG) {
-                            String cardID = StringUtils.getCardIdFromLore(fareMedium);
-
-                            sender.sendMessage(ItemUtils.smartcardEnquiry(cardID));
-
-                        } else if (fareMedium.getType() == Material.PAPER) {
-                            String agencyID = StringUtils.getAgencyIdFromLore(fareMedium);
-                            String originStation = StringUtils.getTicketOriginStationFromLore(fareMedium);
-                            String destinationStation =  StringUtils.getTicketDestinationStationFromLore(fareMedium);
-                            String ticketExpiry = StringUtils.getTicketExpiryTimestampFromLore(fareMedium);
-                            String ticketUsedState = StringUtils.getTicketUsedStateFromLore(fareMedium);
-
-                            sender.sendMessage(ChatColor.GREEN + "Single-Journey Ticket Info:" +
-                                    ChatColor.YELLOW + "\nTicket Issuing Agency: " + ChatColor.GOLD + ItemUtils.getCompanyName(agencyID) + ChatColor.YELLOW + "  (Agency ID: " + ChatColor.GOLD + agencyID + ChatColor.YELLOW + ")" +
-                                    ChatColor.YELLOW + "\nOrigin Station: " + ChatColor.GOLD + originStation +
-                                    ChatColor.YELLOW + "\nDestination Station: " + ChatColor.GOLD + destinationStation +
-                                    ChatColor.YELLOW + "\nTicket Expiry: " + ChatColor.GOLD + ticketExpiry +
-                                    ChatColor.YELLOW + "\nTicket Already Used: " + ChatColor.GOLD + ticketUsedState
-                            );
-
-                        } else if (fareMedium.getType() == Material.BOOK) {
-                            String passID = StringUtils.getPassIdFromLore(fareMedium);
-
-                            sender.sendMessage(ItemUtils.passEnquiry(passID));
-
-                        } else if (fareMedium.getType() == Material.IRON_NUGGET) {
-                            String agencyID = StringUtils.getAgencyIdFromLore(fareMedium);
-                            String ticketExpiry = StringUtils.getExitOnlyTicketExpiryTimestampFromLore(fareMedium);
-
-                            sender.sendMessage(ChatColor.GREEN + "Exit-Only Ticket Info:" +
-                                    ChatColor.YELLOW + "\nTicket Issuing Agency: " + ChatColor.GOLD + ItemUtils.getCompanyName(agencyID) + ChatColor.YELLOW + "  (Agency ID: " + ChatColor.GOLD + agencyID + ChatColor.YELLOW + ")" +
-                                    ChatColor.YELLOW + "\nTicket Expiry: " + ChatColor.GOLD + ticketExpiry
-                            );
-
-                        } else if (fareMedium.getType() == Material.TRIAL_KEY) {
-                            String agencyID = StringUtils.getAgencyIdFromLore(fareMedium);
-
-                            sender.sendMessage(ChatColor.GREEN + "Staff Pass Info:" +
-                                    ChatColor.YELLOW + "\nTicket Issuing Agency: " + ChatColor.GOLD + ItemUtils.getCompanyName(agencyID) + ChatColor.YELLOW + "  (Agency ID: " + ChatColor.GOLD + agencyID + ChatColor.YELLOW + ")" +
-                                    ChatColor.RED + ChatColor.BOLD + "\nIMPORTANT: Do not hand out the staff pass to ordinary players!"
-                            );
-
-                        }
-
-                    } else {
-                        sender.sendMessage(ChatColor.RED + "Error: The item that you are currently holding is not a valid item for enquiry.");
-                    }
+                    sender.sendMessage(ItemUtils.fareEnquiry(fareMedium));
 
                 } else {
                     sender.sendMessage(ONLY_IN_GAME_USAGE_MESSAGE);
