@@ -6,6 +6,7 @@ import me.ksmc.smartcardplugin.manager.ItemManager;
 import me.ksmc.smartcardplugin.manager.device.type.GateManager;
 import me.ksmc.smartcardplugin.util.DeviceUtils;
 import me.ksmc.smartcardplugin.util.ItemUtils;
+import me.ksmc.smartcardplugin.util.MoneyOperations;
 import me.ksmc.smartcardplugin.util.StringUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -60,7 +61,8 @@ public class PayDeviceManager {
             }
             double cardCurrentBalance = Double.parseDouble(cardBalanceRaw);
 
-            double cardNewBalance = cardCurrentBalance - fare;
+            //double cardNewBalance = cardCurrentBalance - fare;
+            double cardNewBalance = MoneyOperations.subtractMoney(cardCurrentBalance, fare);
             if (cardCurrentBalance <= 0 || cardNewBalance <= 0) {
                 DeviceUtils.playErrorSound(activeUser);
                 return ChatColor.RED + "Error: The smartcard's balance is too low. Please add value to use it.";
