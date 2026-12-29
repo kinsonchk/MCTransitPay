@@ -83,4 +83,8 @@ public final class Main extends JavaPlugin {
         }
     }
 
+    public static void removePlayerMenuUtility(Player p) {
+        playerMenuUtilityMap.remove(p);
+    }
+
 }
