@@ -1,57 +1,41 @@
 package me.ksmc.smartcardplugin.util;
 
-public class MoneyOperations {
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+public final class MoneyOperations {
+
+    private static final int SCALE = 2;
+    private static final RoundingMode ROUNDING = RoundingMode.HALF_UP;
+
+    private MoneyOperations() {
+    }
+
+    public static BigDecimal addMoneyBigDecimal(BigDecimal currentAmount, BigDecimal amountToAdd) {
+        BigDecimal current = normalize(currentAmount);
+        BigDecimal add = normalize(amountToAdd);
+        return current.add(add).setScale(SCALE, ROUNDING);
+    }
+
+    public static BigDecimal subtractMoneyBigDecimal(BigDecimal currentAmount, BigDecimal amountToSubtract) {
+        BigDecimal current = normalize(currentAmount);
+        BigDecimal subtract = normalize(amountToSubtract);
+        return current.subtract(subtract).setScale(SCALE, ROUNDING);
+    }
 
     public static double addMoney(double currentAmount, double amountToAdd) {
-        String currentAmountString = Double.toString(currentAmount);
-        String[] currentAmountStringList = currentAmountString.split("\\.");
-
-        if (currentAmountStringList[1].length() < 2) {
-            currentAmountString = currentAmountString + "0";
-        }
-
-        currentAmountString = currentAmountString.replace(".", "");
-
-        String amountToAddString = Double.toString(amountToAdd);
-        String[] amountToAddStringList = amountToAddString.split("\\.");
-
-        if (amountToAddStringList[1].length() < 2) {
-            amountToAddString = amountToAddString + "0";
-        }
-
-        String amountToAddModified = amountToAddString.replace(".", "");
-
-        int resultAmountModified = Integer.parseInt(currentAmountString) + Integer.parseInt(amountToAddModified);
-        StringBuilder resultAmountString = new StringBuilder(Integer.toString(resultAmountModified));
-        resultAmountString.insert(resultAmountString.length() - 2, ".");
-
-        return Double.parseDouble(resultAmountString.toString());
+        return addMoneyBigDecimal(BigDecimal.valueOf(currentAmount), BigDecimal.valueOf(amountToAdd)).doubleValue();
     }
 
     public static double subtractMoney(double currentAmount, double amountToSubtract) {
-        String currentAmountString = Double.toString(currentAmount);
-        String[] currentAmountStringList = currentAmountString.split("\\.");
+        return subtractMoneyBigDecimal(BigDecimal.valueOf(currentAmount), BigDecimal.valueOf(amountToSubtract)).doubleValue();
+    }
 
-        if (currentAmountStringList[1].length() < 2) {
-            currentAmountString = currentAmountString + "0";
+    private static BigDecimal normalize(BigDecimal value) {
+        if (value == null) {
+            return BigDecimal.ZERO.setScale(SCALE, ROUNDING);
         }
-
-        currentAmountString = currentAmountString.replace(".", "");
-
-        String amountToSubtractString = Double.toString(amountToSubtract);
-        String[] amountToSubtractStringList = amountToSubtractString.split("\\.");
-
-        if (amountToSubtractStringList[1].length() < 2) {
-            amountToSubtractString = amountToSubtractString + "0";
-        }
-
-        String amountToSubtractModified = amountToSubtractString.replace(".", "");
-
-        int resultAmountModified = Integer.parseInt(currentAmountString) - Integer.parseInt(amountToSubtractModified);
-        StringBuilder resultAmountString = new StringBuilder(Integer.toString(resultAmountModified));
-        resultAmountString.insert(resultAmountString.length() - 2, ".");
-
-        return Double.parseDouble(resultAmountString.toString());
+        return value.setScale(SCALE, ROUNDING);
     }
 
 }
